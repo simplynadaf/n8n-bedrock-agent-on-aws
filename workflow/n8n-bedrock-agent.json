@@ -1,0 +1,76 @@
+{
+  "name": "n8n + Bedrock Agent (EP2)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1a1c0de-0001-4a00-8000-000000000001",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [420, 380]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "In two sentences, explain what Amazon Bedrock is to a developer new to AWS.",
+        "options": {}
+      },
+      "id": "b1a1c0de-0002-4a00-8000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [700, 380]
+    },
+    {
+      "parameters": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "options": {}
+      },
+      "id": "b1a1c0de-0003-4a00-8000-000000000003",
+      "name": "AWS Bedrock Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1,
+      "position": [700, 600],
+      "credentials": {
+        "aws": {
+          "id": "REPLACE_WITH_YOUR_AWS_IAM_CREDENTIAL_ID",
+          "name": "AWS (IAM) - Bedrock scoped"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ep2-bedrock-agent-2026-09-09",
+  "meta": {
+    "templateId": "n8n-crew-ep2",
+    "description": "EP2 demo: Manual Trigger -> AI Agent -> AWS Bedrock Chat Model (Amazon Nova Pro via US inference profile). Attach your own scoped AWS (IAM) credential and, if needed, re-pick the model from the dropdown. Model id verified in us-east-1 on 2026-09-09."
+  },
+  "tags": []
+}
