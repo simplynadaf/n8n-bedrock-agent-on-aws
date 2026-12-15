@@ -37,7 +37,7 @@ INVOKE_ARN="$(aws iam create-policy \
 if [ -z "${INVOKE_ARN:-}" ]; then
   INVOKE_ARN="$(aws iam list-policies --scope Local \
     --query "Policies[?PolicyName=='$POL_INVOKE'].Arn" --output text)"
-  echo "    policy already exists: $INVOKE_ARN"
+  echo "    policy already exists: $POL_INVOKE"
 fi
 
 # ---- DISCOVERY policy: the two List perms (+ GetInferenceProfile). NOT attached yet. ----
@@ -70,7 +70,7 @@ DISCOVERY_ARN="$(aws iam create-policy \
 if [ -z "${DISCOVERY_ARN:-}" ]; then
   DISCOVERY_ARN="$(aws iam list-policies --scope Local \
     --query "Policies[?PolicyName=='$POL_DISCOVERY'].Arn" --output text)"
-  echo "    policy already exists: $DISCOVERY_ARN"
+  echo "    policy already exists: $POL_DISCOVERY"
 fi
 
 # ---- Attach ONLY the invoke-only policy for now (the BEFORE state) ----
@@ -83,16 +83,28 @@ KEY_JSON="$(aws iam create-access-key --user-name "$USER_NAME" --output json)"
 AK="$(echo "$KEY_JSON" | python3 -c 'import sys,json;print(json.load(sys.stdin)["AccessKey"]["AccessKeyId"])')"
 SK="$(echo "$KEY_JSON" | python3 -c 'import sys,json;print(json.load(sys.stdin)["AccessKey"]["SecretAccessKey"])')"
 
+# Mask the secret on screen: the Access Key ID is safe to show for a throwaway user,
+# but the Secret Access Key should never sit in your terminal history or a screen share.
+# The real value goes to a chmod 600 file below; only the last 4 chars are shown here.
+SK_MASKED="****************************************${SK: -4}"
+
 echo
 echo "============================================================"
 echo "  Paste these into the n8n 'AWS (IAM)' credential (region $REGION):"
 echo "    Access Key ID:     $AK"
-echo "    Secret Access Key: $SK"
+echo "    Secret Access Key: $SK_MASKED"
 echo "============================================================"
-echo "  Discovery policy ARN (attach LIVE in S4b): $DISCOVERY_ARN"
-echo "  DEMO ONLY - throwaway user. Do NOT commit these keys. Run teardown after."
+echo "  Discovery policy (attached later, live): $POL_DISCOVERY"
+echo "  DEMO ONLY - throwaway user. The secret is masked here; read the real value with:"
+echo "    cat /tmp/ep2-iam-keys.env      (EP2_SK=...)   Do NOT commit it. Run teardown after."
+
+# Real keys, readable only by you (umask 077), removed by teardown-demo-iam.sh.
+KEYFILE="/tmp/ep2-iam-keys.env"
+umask 077
+printf 'EP2_AK=%s\nEP2_SK=%s\n' "$AK" "$SK" > "$KEYFILE"
+echo "  (key file: $KEYFILE - real secret, chmod 600, removed by teardown)"
 echo
 echo "Next on camera:"
 echo "  1) open the model dropdown  -> EMPTY (invoke-only)."
-echo "  2) run: DISCOVERY_ARN=$DISCOVERY_ARN ./grant-list-perms.sh"
+echo "  2) run: ./scripts/grant-list-perms.sh"
 echo "  3) reopen the dropdown      -> POPULATES live."
