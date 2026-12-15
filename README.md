@@ -1,301 +1,271 @@
 <div align="center">
 
-# 🤖 n8n + Amazon Bedrock on AWS (2026)
+<img src="images/cover.png" alt="An n8n AI agent powered by Amazon Nova Pro in your own AWS account: chat trigger, AI Agent and AWS Bedrock Chat Model, least privilege IAM, no OpenAI key" width="100%" />
 
-### Self-host n8n on an EC2 box from scratch, then give it a brain: a real tool-using AI Agent backed by Amazon Bedrock - no OpenAI key, no third-party API. Your model, your data, your AWS account.
+# 🤖 n8n AI Agent on Amazon Bedrock
 
-[![n8n](https://img.shields.io/badge/Automates-n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io)
-[![AWS](https://img.shields.io/badge/Runs%20on-AWS-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com)
-[![Bedrock](https://img.shields.io/badge/AI-Amazon%20Bedrock-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+### Build an AI agent in n8n whose brain is **Amazon Nova Pro**, running on Amazon Bedrock inside **your own AWS account**. No OpenAI key, no third party API, just a small IAM policy.
+
+[![n8n](https://img.shields.io/badge/n8n-AI%20Agent-EA4B71?style=flat-square&logo=n8n&logoColor=white)](https://n8n.io)
+[![Model](https://img.shields.io/badge/Model-Amazon%20Nova%20Pro-FF9900?style=flat-square&logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock/nova/)
+[![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-232F3E?style=flat-square&logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock/)
+[![IAM](https://img.shields.io/badge/IAM-least%20privilege-12A150?style=flat-square)](#-least-privilege-iam)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Series](https://img.shields.io/badge/n8n%20on%20AWS-Episode%203-7C3AED?style=flat-square)](#-video-article-and-series)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F5C518?style=flat-square)](LICENSE)
 
 [![Stars](https://img.shields.io/github/stars/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/stargazers)
 [![Forks](https://img.shields.io/github/forks/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/network/members)
-[![Issues](https://img.shields.io/github/issues/simplynadaf/n8n-bedrock-agent-on-aws)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/issues)
 
----
+> ### Three nodes on the n8n canvas, one IAM user, and Nova Pro answers in under a second. The model list starts empty on purpose, then three read only permissions fill it live.
 
-**⭐ If this helped you run n8n + Bedrock in your own account, give it a star! It helps others find it.**
+<table align="center">
+<tr>
+<td align="center"><b>0.57 to 0.79 s</b><br/>per Bedrock reply<br/><sub>three live calls, n8n logs</sub></td>
+<td align="center"><b>3 nodes</b><br/>Chat trigger, AI Agent,<br/>AWS Bedrock Chat Model</td>
+<td align="center"><b>5 IAM actions</b><br/>2 invoke + 3 list<br/><sub>Bedrock only</sub></td>
+<td align="center"><b>0</b><br/>OpenAI keys<br/><sub>model stays in your account</sub></td>
+</tr>
+</table>
 
-[Why This](#-why-this) • [What You Build](#-what-you-build) • [Getting Started](#-getting-started) • [The IAM Story](#-the-iam-story-why-the-dropdown-was-empty) • [FAQ](#-faq) • [Contributing](#-contributing)
+[🤔 What It Does](#-what-it-does) · [📸 See It Live](#-see-it-live) · [🧠 How It Works](#-how-it-works) · [🚀 Getting Started](#-getting-started) · [🔐 IAM](#-least-privilege-iam) · [🐛 Troubleshooting](#-troubleshooting) · [❓ FAQ](#-faq) · [🎬 Video](#-video-article-and-series)
 
 </div>
 
-<details>
-<summary><b>📖 Table of Contents</b></summary>
-
-- [Why This](#-why-this)
-- [What You Build](#-what-you-build)
-- [How It Works](#-how-it-works)
-- [Tech Stack](#-tech-stack)
-- [Prerequisites](#-prerequisites)
-- [Getting Started](#-getting-started)
-- [Before vs After](#-before-vs-after)
-- [Example: an empty dropdown, then a live answer](#-example-an-empty-dropdown-then-a-live-answer)
-- [Project Structure](#-project-structure)
-- [Least-Privilege IAM Policy](#-least-privilege-iam-policy)
-- [The IAM Story (why the dropdown was empty)](#-the-iam-story-why-the-dropdown-was-empty)
-- [Production Upgrade: AgentCore](#-production-upgrade-agentcore)
-- [Customization](#-customization)
-- [Troubleshooting](#-troubleshooting)
-- [Security & Responsible Disclosure](#-security--responsible-disclosure)
-- [FAQ](#-faq)
-- [Video Tutorial & Article](#-video-tutorial--article)
-- [Contributing](#-contributing)
-- [License](#-license)
-
-</details>
-
 ---
 
-## 🤔 Why This
+<img src="images/banners/01-what.png" alt="01 What It Does" width="100%" />
 
-Most "AI in n8n" tutorials reach for an **OpenAI key** - a third-party API, a separate bill, and your prompts (and data) leaving your account. If you already run on AWS, you do not need any of that.
+## 🤔 What It Does
 
-**Amazon Bedrock** gives you Claude, Amazon Nova, Llama, and more behind a single AWS API, billed to your AWS account, governed by IAM. n8n ships a bundled **AWS Bedrock Chat Model** node (`lmChatAwsBedrock`) that plugs straight into the **AI Agent** node - so the whole thing is built on the n8n canvas, with the only "code" being a tiny, scoped IAM policy.
+Most "AI in n8n" tutorials start with an **OpenAI key**: a third party API, a separate bill, and your prompts leaving your account. If you already run on AWS, you do not need any of that.
 
-**This repo self-hosts n8n on a fresh EC2 box, then wires it to Bedrock with a least-privilege credential - and shows that credential doing real work on camera** (the model dropdown is empty until the credential is allowed to *list* Bedrock models, then it populates live).
-
-> 🔐 Least-privilege by design: the credential n8n uses can ONLY talk to Bedrock. It is separate from the EC2 instance role and from Episode 1's caller credential. Use fake/test data while following along, and tear the demo user down when you are done.
-
----
-
-## ✨ What You Build
-
-> Self-host n8n, add a scoped Bedrock credential, get a real AI answer. Every step verified live.
+**Amazon Bedrock** gives you models like Amazon Nova, Claude and Llama behind one AWS API, billed to your AWS account and controlled by IAM. n8n ships a bundled **AWS Bedrock Chat Model** node (`lmChatAwsBedrock`) that plugs straight into the **AI Agent** node. So the whole agent is built on the canvas, and the only "code" is a small IAM policy.
 
 <table>
 <tr>
-<td width="25%">
+<td width="25%" valign="top">
 
-### 🧱 Step 1: Self-Host n8n
-- Fresh Amazon Linux 2023 EC2 box
-- Install Docker + the Compose v2 plugin
-- One `docker-compose.yml`: n8n + Postgres
-- First-run wizard → your own canvas
+**🧱 1. Self host n8n**
+- Amazon Linux 2023 on EC2
+- Docker + Compose v2
+- n8n + Postgres, hardened baseline from Episode 1
 
 </td>
-<td width="25%">
+<td width="25%" valign="top">
 
-### 🔑 Step 2: Scoped Credential
-- A disposable IAM demo user
-- Starts **invoke-only** on purpose
-- Pasted into n8n as an **AWS (IAM)** credential
+**🤖 2. Build the agent**
+- **On chat message** trigger
+- **AI Agent** node
+- **AWS Bedrock Chat Model** sub node
+- Model: **US Nova Pro**
+
+</td>
+<td width="25%" valign="top">
+
+**🔑 3. Scoped credential**
+- A throwaway IAM user
+- Starts **invoke only**
+- n8n tests it on save
 - Separate from every other credential
 
 </td>
-<td width="25%">
+<td width="25%" valign="top">
 
-### 🤖 Step 3: The Agent
-- **AI Agent** node on the canvas
-- **AWS Bedrock Chat Model** sub-node
-- Model: **Amazon Nova Pro** (US inference profile)
-- A real Bedrock answer in the output panel
-
-</td>
-<td width="25%">
-
-### 🔍 Step 4: The IAM Proof
-- Dropdown is **empty** with invoke-only
-- Attach the two **list** permissions live
-- Dropdown **populates** from Bedrock
-- Least privilege, proven on camera
+**🔍 4. The IAM proof**
+- Model list is **empty** at first
+- Add three **list** actions live
+- The list fills from Bedrock
+- Real answers, then teardown
 
 </td>
 </tr>
 </table>
 
+> 🔐 Least privilege by design: the credential n8n uses can only talk to Bedrock. It is separate from the EC2 instance role. Use test data while you follow along, and tear the demo user down when you are done.
+
 ---
+
+<img src="images/banners/02-live.png" alt="02 See It Live" width="100%" />
+
+## 📸 See It Live
+
+Real screenshots from the recorded build. Nothing is mocked: real `aws iam` calls, a real credential test in n8n, real Amazon Nova Pro answers.
+
+| 1️⃣ Chat trigger + AI Agent | 2️⃣ The starting policy: invoke only |
+|---|---|
+| <img src="images/01-canvas.png" alt="Chat trigger and AI Agent on the n8n canvas, the agent still needs a chat model" width="440"> | <img src="images/02-policy.png" alt="Invoke only IAM policy shown in the terminal" width="440"> |
+| **3️⃣ n8n tests the credential** | **4️⃣ Model list is empty (no list permissions)** |
+| <img src="images/03-credential-ok.png" alt="n8n AWS credential: Connection tested successfully" width="440"> | <img src="images/04-empty-list.png" alt="Empty model dropdown showing No data" width="440"> |
+| **5️⃣ Grant three read only actions** | **6️⃣ Pick US Nova Pro** |
+| <img src="images/05-grant.png" alt="grant-list-perms.sh attaching the discovery permissions" width="440"> | <img src="images/06-nova-pro.png" alt="US Nova Pro selected in the AWS Bedrock Chat Model node" width="440"> |
+| **7️⃣ A real Nova Pro answer** | **8️⃣ Logs: time and tokens for each call** |
+| <img src="images/07-chat-answer.png" alt="Nova Pro answer in the n8n chat, Success in 786ms" width="440"> | <img src="images/08-logs.png" alt="n8n logs showing Success in 571ms and the token count" width="440"> |
+
+**A real exchange from the take** (US Nova Pro, Bedrock call finished in 786 ms):
+
+```text
+You     : In two short sentences, what does least privilege mean for an AWS IAM user?
+Nova Pro: Least privilege means granting an AWS IAM user only the permissions necessary
+          to perform their job functions, minimizing the risk of unauthorized access or
+          actions. It ensures that users have the minimum level of access required to
+          complete their tasks, enhancing security and reducing potential vulnerabilities.
+```
+
+The three calls in the recording finished in **0.79 s, 0.62 s and 0.57 s** (the "Success in" time n8n shows in its logs). Your times will vary with region and load.
+
+---
+
+<img src="images/banners/03-arch.png" alt="03 How It Works" width="100%" />
 
 ## 🧠 How It Works
 
-```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                                                                                │
-│   🌍 Browser              🖥️ n8n on EC2 (your box)         🤖 Amazon Bedrock    │
-│                                                                                │
-│   ┌──────────────┐    ┌───────────────────────────┐    ┌──────────────────┐  │
-│   │ n8n editor   │───▶│ AI Agent node             │    │ Amazon Nova Pro   │  │
-│   │ (canvas)     │    │  └─ AWS Bedrock Chat Model │───▶│ (US inference     │  │
-│   │              │    │       + AWS (IAM) cred     │    │  profile)         │  │
-│   └──────────────┘    └───────────────────────────┘    └──────────────────┘  │
-│                                   │                                            │
-│                                   ▼                                            │
-│                        🔐 IAM credential scoped to Bedrock                     │
-│                        discovery (List*) + invoke (InvokeModel), nothing else  │
-│                                                                                │
-│   No OpenAI key. No third-party API. Model + data stay in your AWS account.    │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+<p align="center"><img src="images/diagram.png" alt="How the workflow works: chat message, AI Agent, AWS Bedrock Chat Model in n8n on EC2, signed call with the IAM access key to US Nova Pro on Amazon Bedrock in your AWS account" width="900"></p>
 
-**Why "on Bedrock" beats a third-party key:** the model is called through the AWS SDK with an IAM credential you control, billed to your account, with no static key leaving AWS and no prompt data going to a third party.
+| Step | What happens | Where |
+|---|---|---|
+| 1 | You type a message in the n8n chat | n8n on your EC2 |
+| 2 | The **AI Agent** hands it to its chat model | n8n |
+| 3 | **AWS Bedrock Chat Model** signs the call with the IAM access key | n8n → AWS |
+| 4 | **US Nova Pro** (`us.amazon.nova-pro-v1:0`) answers through the US cross region inference profile | Amazon Bedrock |
+| 5 | The reply shows in the chat, with time and tokens in the logs | n8n |
 
----
+### 📊 Before vs after the list permissions
 
-## 🛠️ Tech Stack
+| | ❌ Invoke only | ✅ Invoke + list |
+|---|---|---|
+| Model list in n8n | **empty** ("No data") | **full** list from Bedrock |
+| `bedrock:ListFoundationModels` | denied | allowed |
+| `bedrock:ListInferenceProfiles` | denied | allowed |
+| Profile only models (Nova, newer Claude) | not visible | visible as inference profiles |
+| Invoke a model | works if you type the ID by hand | works, and you can pick it |
+| Credential scope | Bedrock only | Bedrock only |
 
-| Component | Technology |
-|-----------|-----------|
-| ⚙️ Automation | [n8n](https://n8n.io) - `>= 1.123.64` (patched, from EP1) |
-| ☁️ Cloud | [AWS](https://aws.amazon.com) EC2 (Amazon Linux 2023) |
-| 📦 Runtime | [Docker Compose](https://docs.docker.com/compose/) (n8n + Postgres) |
-| 🗄️ Database | [PostgreSQL 16](https://www.postgresql.org) |
-| 🤖 AI | [Amazon Bedrock](https://aws.amazon.com/bedrock/) - Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) |
-| 🧩 n8n node | Bundled **AWS Bedrock Chat Model** (`lmChatAwsBedrock`) + **AI Agent** |
-| 🛡️ Access | IAM least-privilege credential, scoped to Bedrock only |
-| 🌐 (Prod) TLS | [Caddy 2](https://caddyserver.com) hardened baseline (from EP1) |
+### 🛠️ Tech stack
+
+| Part | Technology |
+|---|---|
+| ⚙️ Automation | [n8n](https://n8n.io) `1.123.x` (Docker) |
+| ☁️ Cloud | AWS EC2, Amazon Linux 2023 |
+| 📦 Runtime | Docker Compose (n8n + PostgreSQL 16) |
+| 🤖 Model | Amazon Nova Pro on [Amazon Bedrock](https://aws.amazon.com/bedrock/), US inference profile |
+| 🧩 n8n nodes | On chat message (or Manual trigger), AI Agent, AWS Bedrock Chat Model |
+| 🛡️ Access | IAM user scoped to Bedrock only |
+| 🌐 Production TLS | [Caddy 2](https://caddyserver.com) hardened baseline (from Episode 1) |
 
 ---
 
-## 📋 Prerequisites
-
-- ✅ An **Amazon Linux 2023** EC2 instance (`ec2-user`) with SSH access
-- ✅ AWS CLI (preinstalled on Amazon Linux) + an admin session ONLY to create the disposable demo user
-- ✅ Amazon Bedrock **model access granted** for the model you pick (Console → Bedrock → Model access). Listing models works without it; **invoking** needs access granted.
-- ✅ Region with the model available (this repo uses `us-east-1`)
-
----
+<img src="images/banners/04-start.png" alt="04 Getting Started" width="100%" />
 
 ## 🚀 Getting Started
 
-### 1. Self-host n8n (on the EC2 instance)
+### 📋 Prerequisites
+
+- ✅ An **Amazon Linux 2023** EC2 instance with SSH access
+- ✅ AWS CLI with an admin session, only to create the throwaway demo user
+- ✅ Bedrock **model access** for Amazon Nova Pro in `us-east-1` (listing works without it, invoking does not)
+
+### 1️⃣ Self host n8n
 
 ```bash
 git clone https://github.com/simplynadaf/n8n-bedrock-agent-on-aws.git
 cd n8n-bedrock-agent-on-aws
 
-# Install Docker + the Compose v2 plugin (Amazon Linux 2023 does NOT bundle Compose)
+# Docker + the Compose v2 plugin (Amazon Linux 2023 does not bundle Compose)
 sudo dnf install -y docker
 sudo mkdir -p /usr/local/lib/docker/cli-plugins
 sudo curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
   -o /usr/local/lib/docker/cli-plugins/docker-compose
 sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 sudo systemctl enable --now docker
-sudo docker --version && sudo docker compose version
-```
 
-Bring up n8n (this repo ships the hardened EP1 baseline in `hardened/`):
-
-```bash
 cd hardened
-cp .env.example .env      # then edit; or load secrets from AWS Secrets Manager (EP1)
+cp .env.example .env      # edit it, or load secrets from AWS Secrets Manager (Episode 1)
 sudo docker compose up -d
 ```
 
-Open `http://<PUBLIC_IP>:5678` (or your Caddy HTTPS URL), walk the first-run setup wizard, and land on the n8n canvas.
+Open your n8n URL, finish the first run wizard, and you land on an empty canvas.
 
-> 💡 New to self-hosting n8n? Episode 1 covers hardening it properly (TLS, closed editor port, Secrets Manager, least-privilege IAM) before you expose it.
+### 2️⃣ Build the agent
 
-### 2. Create the scoped Bedrock credential (disposable demo user)
+1. New workflow, add the **On chat message** trigger.
+2. Add the **AI Agent** node. It shows a red mark until it has a chat model.
+3. On the agent's **Chat Model** port, add **AWS Bedrock Chat Model**. It ships with n8n.
 
-```bash
-cd scripts
-./create-demo-iam.sh      # prints an Access Key ID / Secret to paste into n8n
-```
+Or import [`workflow/n8n-bedrock-agent.json`](workflow/n8n-bedrock-agent.json) (Manual trigger, AI Agent, AWS Bedrock Chat Model), then attach your credential and pick the model.
 
-Paste the printed keys into n8n: **Credentials → AWS (IAM)**, region `us-east-1`. The demo user starts **invoke-only** on purpose, so the model dropdown is empty. Then grant discovery:
-
-```bash
-./grant-list-perms.sh     # attaches ListFoundationModels + ListInferenceProfiles (+ Get)
-```
-
-Reopen the model dropdown in n8n - it now populates from Bedrock, live.
-
-### 3. Build the agent on the canvas
-
-1. New workflow → add **Manual Trigger** (or **Chat Trigger**).
-2. Add the **AI Agent** node.
-3. On the AI Agent's **Chat Model** port, add **AWS Bedrock Chat Model**.
-4. Select the **AWS (IAM)** credential from step 2.
-5. Pick **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`, a US inference profile).
-6. Type a prompt, click **Execute**. A real Bedrock answer renders in the output panel.
-
-Or import the ready-made workflow: **Workflows → Import from File →** [`workflow/n8n-bedrock-agent.json`](workflow/n8n-bedrock-agent.json), then attach your credential and pick the model.
-
-### 4. Tear down (after you're done)
+### 3️⃣ Create the invoke only IAM user
 
 ```bash
-cd scripts
-./teardown-demo-iam.sh    # removes the demo user, keys, and both managed policies
-cd ../hardened && sudo docker compose down
+./scripts/create-demo-iam.sh
 ```
 
----
+It creates the user, attaches the invoke only policy, and prints the Access Key ID. The secret is masked on screen; read it from the key file (only you can read it, and teardown deletes it):
 
-## 📊 Before vs After
-
-Same credential. One policy change. Verified live on a real instance:
-
-| Item | ❌ Before (invoke-only) | ✅ After (discovery added) |
-|------|------------------------|---------------------------|
-| Model dropdown in n8n | **empty** ("No data") | **populated** from Bedrock |
-| `bedrock:ListFoundationModels` | denied | allowed |
-| `bedrock:ListInferenceProfiles` | denied | allowed |
-| Newest models (Nova, Claude 4.x/5) | invisible (profile-only) | visible via inference profiles |
-| Invoke a model | works (if typed by hand) | works (and now selectable) |
-| Credential scope | Bedrock only | Bedrock only (still least privilege) |
-
----
-
-## 🎬 Example: an empty dropdown, then a live answer
-
-```
-# BEFORE - invoke-only credential attached in n8n
-n8n → AI Agent → AWS Bedrock Chat Model → Model dropdown:  (No data)   # least privilege
-
-# attach discovery permissions live
-$ ./scripts/grant-list-perms.sh
-attached: bedrock-list-models to user n8n-bedrock-demo   (propagating ~15s)
-
-# AFTER - reopen the dropdown
-n8n → AWS Bedrock Chat Model → Model dropdown:
-   ▸ US Amazon Nova Pro        (us.amazon.nova-pro-v1:0)
-   ▸ US Amazon Nova Lite       (us.amazon.nova-lite-v1:0)
-   ▸ ...
-
-# Execute the agent with a real prompt
-prompt : "In one sentence, what is Amazon Bedrock?"
-output : "Amazon Bedrock is a fully managed AWS service that provides a single API to
-          access foundation models from Amazon and leading AI companies."   # real Bedrock answer
+```bash
+cat /tmp/ep2-iam-keys.env    # EP2_AK=... and EP2_SK=...
 ```
 
----
+In n8n, open **Credential to connect with → Create new credential → AWS (IAM)**, region `us-east-1`, enter the key ID and secret, and save. n8n should say **Connection tested successfully**.
 
-## 📁 Project Structure
+### 4️⃣ See the empty list, then fix it
 
+Set **Model Source** to **Inference Profiles** and open **Model**: it says **No data**. Now add the three read only actions:
+
+```bash
+./scripts/grant-list-perms.sh
 ```
+
+Close and reopen the node. The model list is full. Search **Nova Pro** and pick **US Nova Pro**.
+
+### 5️⃣ Chat with it
+
+Back on the canvas, save, click **Open chat**, and ask something. The reply comes from Nova Pro, and the logs show the Bedrock time and tokens.
+
+### 6️⃣ Tear down
+
+```bash
+./scripts/teardown-demo-iam.sh    # deletes the access key, both policies, and the user
+cd hardened && sudo docker compose down
+```
+
+### 📁 Project structure
+
+```text
 n8n-bedrock-agent-on-aws/
 ├── README.md
 ├── LICENSE
-├── .gitignore                                    # ignores .env and local secrets
 ├── iam/
-│   ├── bedrock-chat-model-policy.json            # FINAL: discovery + invoke (least-privilege)
-│   └── bedrock-chat-model-policy-BEFORE-no-list.json  # BEFORE: invoke only (empty dropdown)
+│   ├── bedrock-chat-model-policy-BEFORE-no-list.json   # invoke only (empty model list)
+│   └── bedrock-chat-model-policy.json                  # invoke + list (final)
 ├── scripts/
-│   ├── create-demo-iam.sh                        # make disposable user + policies (invoke-only)
-│   ├── grant-list-perms.sh                        # attach discovery perms live (the "fix")
-│   └── teardown-demo-iam.sh                       # remove the demo user + policies after
+│   ├── create-demo-iam.sh       # throwaway user + both policies, invoke only attached
+│   ├── grant-list-perms.sh      # attach the list permissions (the fix)
+│   └── teardown-demo-iam.sh     # remove the key, policies and user
 ├── workflow/
-│   └── n8n-bedrock-agent.json                     # importable: Manual → AI Agent → Bedrock
-└── hardened/                                      # n8n hardened baseline (carried from EP1)
-    ├── docker-compose.yml                         # n8n + Postgres + Caddy, no public 5678
-    ├── Caddyfile                                  # TLS + IP-restricted editor
-    └── .env.example                               # env vars the hardened compose expects
+│   └── n8n-bedrock-agent.json   # importable: Manual trigger, AI Agent, AWS Bedrock Chat Model
+├── hardened/                    # n8n hardened baseline from Episode 1
+│   ├── docker-compose.yml       # n8n + Postgres + Caddy, no public 5678
+│   ├── Caddyfile                # TLS + IP restricted editor
+│   └── .env.example
+├── images/                      # cover, section banners, diagram, screenshots
+└── docs/                        # brand.html + render.py that draw the cover and banners
 ```
 
 ---
 
-## 🔐 Least-Privilege IAM Policy
+<img src="images/banners/05-iam.png" alt="05 Least Privilege IAM" width="100%" />
 
-The n8n → Bedrock credential can **discover** and **invoke** Bedrock models - nothing else:
+## 🔐 Least Privilege IAM
+
+The final policy, exactly as in [`iam/bedrock-chat-model-policy.json`](iam/bedrock-chat-model-policy.json). It can **list** and **invoke** Bedrock models, nothing else:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "BedrockDiscovery",
+      "Sid": "BedrockModelDiscoveryForDropdown",
       "Effect": "Allow",
       "Action": [
         "bedrock:ListFoundationModels",
@@ -305,180 +275,171 @@ The n8n → Bedrock credential can **discover** and **invoke** Bedrock models - 
       "Resource": "*"
     },
     {
-      "Sid": "BedrockInvoke",
+      "Sid": "BedrockInvokeForAgentRun",
       "Effect": "Allow",
       "Action": [
         "bedrock:InvokeModel",
         "bedrock:InvokeModelWithResponseStream"
       ],
       "Resource": [
+        "arn:aws:bedrock:us-east-1::foundation-model/*",
+        "arn:aws:bedrock:us-east-1:*:inference-profile/*",
         "arn:aws:bedrock:*::foundation-model/*",
-        "arn:aws:bedrock:*:ACCOUNT_ID:inference-profile/*"
+        "arn:aws:bedrock:*:*:inference-profile/*"
       ]
     }
   ]
 }
 ```
 
-> 💡 Replace `ACCOUNT_ID` with your account. The discovery actions do **not** support resource-level scoping, so `Resource: "*"` there is an AWS constraint, not laziness. Invoke is scoped to foundation-model + inference-profile ARNs.
+**Why `"Resource": "*"` for the list actions?** List calls read the model catalog. They are not tied to one model, so AWS needs `*` there. They cannot run anything.
 
----
+**Why the `*` regions on invoke?** US Nova Pro is a **cross region inference profile**. Bedrock can route the call to `us-east-1`, `us-east-2` or `us-west-2`, so invoke must cover the model in those regions too. To tighten it, replace the `*` account in the profile ARN with your account ID.
 
-## 🔍 The IAM Story (why the dropdown was empty)
+### 🔍 Why the model list was empty
 
-The n8n model dropdown is populated by two Bedrock **list** calls. Without them, the credential can still invoke a model you type by hand, but the dropdown cannot discover anything - so it comes up empty/partial. That is not a bug; it is least privilege.
+n8n fills the model list with live Bedrock **list** calls. An invoke only key can still call a model, but it cannot list any, so the list says "No data". That is least privilege working, not a bug. And in `us-east-1` most current chat models (Nova, newer Claude, Llama 4) are only offered as **inference profiles**, so you need `ListInferenceProfiles` to see them.
 
-- [`iam/bedrock-chat-model-policy-BEFORE-no-list.json`](iam/bedrock-chat-model-policy-BEFORE-no-list.json) - invoke only (the empty dropdown).
-- [`iam/bedrock-chat-model-policy.json`](iam/bedrock-chat-model-policy.json) - adds the two list permissions + `GetInferenceProfile`, so discovery works and the dropdown fills.
+- [`iam/bedrock-chat-model-policy-BEFORE-no-list.json`](iam/bedrock-chat-model-policy-BEFORE-no-list.json): invoke only, the empty list.
+- [`iam/bedrock-chat-model-policy.json`](iam/bedrock-chat-model-policy.json): adds the three list actions, the list fills.
 
-**Why the newest models need `ListInferenceProfiles`:** in `us-east-1` nearly every current chat model (Claude 4.x/5, Amazon Nova 2, Llama 4, and others) is exposed **only** as a cross-region **inference profile**, not as an on-demand foundation model. List the profiles or you will not see them.
+### 🚀 Production upgrade: AgentCore
 
----
+When one chat model node is not enough, AWS publishes a verified community node, `@aws/n8n-nodes-agentcore`, with memory across sessions, real tools and session isolation inside your VPC. Install it from **Settings → Community Nodes**.
 
-## 🚀 Production Upgrade: AgentCore
+> ⚠️ AgentCore creates **billed** resources (runtime, managed memory, VPC endpoints). Treat it as the production path and clean up when you are done. It is covered in a later episode.
 
-When you outgrow a single chat-model node, AWS publishes a **verified community node**, `@aws/n8n-nodes-agentcore` (MIT, GA, powered by Strands Agents). It adds a runtime "harness": persistent memory across sessions, real tools (code sandbox, browser), session isolation, and it runs in your VPC. Install it from **Settings → Community Nodes**.
-
-> ⚠️ AgentCore provisions **billed** resources (the harness, managed memory, any VPC endpoints), so treat it as the "ready for production" path and clean up when done. Covered in a future episode.
-
----
-
-## ⚙️ Customization
+### ⚙️ Customization
 
 | What | Where |
-|------|-------|
-| Change the Bedrock model | n8n → AWS Bedrock Chat Model → Model, or `workflow/n8n-bedrock-agent.json` |
-| Change the AWS region | the n8n **AWS (IAM)** credential + `create-demo-iam.sh` |
-| Scope the IAM policy to your account | `iam/bedrock-chat-model-policy.json` → `ACCOUNT_ID` |
-| Use temporary creds instead of keys | n8n **AWS (Assume Role)** credential + an IAM role |
-| Change the n8n version | `hardened/docker-compose.yml` → `image:` tag |
-| Set your domain / admin IP (prod TLS) | `hardened/Caddyfile` |
+|---|---|
+| Change the model | AWS Bedrock Chat Model → Model, or the workflow JSON |
+| Change the region | the n8n AWS (IAM) credential + `AWS_REGION` for `create-demo-iam.sh` |
+| Tighten the invoke ARNs | `iam/bedrock-chat-model-policy.json` |
+| Use temporary credentials | n8n **AWS (Assume Role)** credential + an IAM role |
+| Change the n8n version | `hardened/docker-compose.yml` → `image:` |
+| Domain and admin IP for TLS | `hardened/Caddyfile` |
 
 ---
+
+<img src="images/banners/06-debug.png" alt="06 Troubleshooting" width="100%" />
 
 ## 🐛 Troubleshooting
 
-| Problem | Fix |
-|---------|-----|
-| `docker compose` not found | Install the Compose v2 plugin - see [Getting Started](#-getting-started) step 1 (Amazon Linux 2023 does not bundle it) |
-| Model dropdown is empty ("No data") | The credential is invoke-only - run `./scripts/grant-list-perms.sh`, wait ~15s for IAM propagation, reopen the dropdown |
-| Dropdown shows old models but not Nova/Claude 4.x | Those are inference-profile-only - you need `bedrock:ListInferenceProfiles` (in the FINAL policy) |
-| `AccessDeniedException` on Execute | You have discovery but not invoke access, OR Bedrock **model access** is not granted (Console → Bedrock → Model access) |
-| `create-demo-iam.sh` AccessDenied | Run it from an admin session (it needs `iam:CreateUser`, `CreateAccessKey`, `PutUserPolicy`) |
-| Connection tested but invoke fails | Confirm the region matches the model's region and the inference-profile id (`us.amazon.nova-pro-v1:0`), not the bare FM id |
-| n8n not reachable on 5678 | Give it 20-40s after `compose up`; check `sudo docker compose ps` and `sudo docker logs n8n-n8n-1` |
+| What you see | Why | Fix |
+|---|---|---|
+| Model list says **No data** | The key has no list permissions | Run `./scripts/grant-list-perms.sh`, wait about 10 s, reopen the node |
+| **No message found in Bedrock response** on every chat | Empty or wrong credential, or no model picked | Re-enter and save the credential, check the Model field shows US Nova Pro |
+| Old models show, but no Nova or newer Claude | Those are inference profile only | Set Model Source to **Inference Profiles** and allow `ListInferenceProfiles` |
+| `AccessDeniedException` when you chat | No invoke permission for that region, or model access not granted | Keep the `*` region ARNs, grant model access in the Bedrock console |
+| Credential test fails right after creating the key | IAM is eventually consistent | Wait ten seconds and save again |
+| `create-demo-iam.sh` AccessDenied | Not an admin session | Run it with a role that can create IAM users and policies |
+| `docker compose` not found | Amazon Linux 2023 does not bundle Compose | Install the Compose v2 plugin (Getting Started step 1) |
+| n8n not reachable | It needs a few seconds after `compose up` | `sudo docker compose ps` and check the n8n container logs |
+
+### 🔐 Security
+
+- The n8n → Bedrock credential is scoped to **Bedrock only** and is separate from the EC2 instance role.
+- **Never commit access keys.** `.gitignore` ignores `.env`. The demo secret is masked on screen, kept in a `chmod 600` file, and removed by teardown.
+- For real use, prefer **temporary credentials** (n8n **AWS (Assume Role)**, IAM Identity Center) over long lived keys.
+
+Found a security issue in this repo? Please use [private vulnerability reporting](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/security/advisories/new) instead of a public issue. For n8n itself, use the [n8n security advisories](https://github.com/n8n-io/n8n/security/advisories).
 
 ---
 
-## 🔐 Security & Responsible Disclosure
-
-- The n8n → Bedrock credential is scoped to **Bedrock only** and is separate from the EC2 instance role and from Episode 1's caller credential.
-- **Do not commit access keys.** `.gitignore` ignores `.env`; the demo keys are printed to your terminal only and removed by `teardown-demo-iam.sh`.
-- Prefer **temporary credentials** (IAM Identity Center / STS / n8n's **AWS (Assume Role)** credential) over long-lived keys in real deployments.
-
-Found a real security issue in this repo? Please **do not open a public issue** - use GitHub's [private vulnerability reporting](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/security/advisories/new). For vulnerabilities in n8n itself, report via the [n8n security advisories](https://github.com/n8n-io/n8n/security/advisories) page.
-
----
+<img src="images/banners/07-faq.png" alt="07 FAQ" width="100%" />
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Do I need an OpenAI (or any third-party) API key?</b></summary>
+<summary><b>Do I need an OpenAI or any third party API key?</b></summary>
 
-No. That is the point. The AI Agent talks to **Amazon Bedrock** through an IAM credential in your own AWS account. No third-party key, no separate bill, and your prompts/data do not leave AWS.
+No. The AI Agent talks to **Amazon Bedrock** with an IAM credential in your own AWS account. No third party key, no separate bill.
 </details>
 
 <details>
-<summary><b>Why was the model dropdown empty at first?</b></summary>
+<summary><b>Why Nova Pro?</b></summary>
 
-Because the demo credential started **invoke-only**. n8n fills the dropdown using `bedrock:ListFoundationModels` and `bedrock:ListInferenceProfiles`. Without those, there is nothing to list - it is least privilege working as intended. Run `grant-list-perms.sh` to add discovery and the dropdown populates.
+It is an Amazon model available in Bedrock through the US inference profile, fast (under a second per call in the recording) and a good fit for a general agent. You can switch the model in the node at any time; keep the invoke ARNs in the policy matching.
 </details>
 
 <details>
-<summary><b>Why does the policy use <code>Resource: "*"</code> for the list actions?</b></summary>
+<summary><b>Why was the model list empty at first?</b></summary>
 
-The Bedrock discovery actions (`ListFoundationModels`, `ListInferenceProfiles`) do not support resource-level scoping, so AWS requires `"*"`. Invoke, which does support ARNs, is scoped to foundation-model + inference-profile resources.
+The demo user starts invoke only. n8n fills the list with `ListFoundationModels` and `ListInferenceProfiles`. Without them there is nothing to list. `grant-list-perms.sh` adds them and the list fills.
 </details>
 
 <details>
 <summary><b>Do I need to grant Bedrock model access?</b></summary>
 
-Yes, to **invoke**. Listing models works without it, but calling a model requires access granted in Console → Bedrock → Model access. Grant it for the model you plan to use.
+Yes, to invoke. Listing works without it, but calling a model needs access granted in the Bedrock console for that model.
 </details>
 
 <details>
 <summary><b>Can I use temporary credentials instead of an access key?</b></summary>
 
-Yes, and you should for anything real. Use n8n's **AWS (Assume Role)** credential with an IAM role instead of long-lived keys. The demo uses a disposable user only to keep the walkthrough self-contained.
+Yes, and you should for anything real. Use n8n's **AWS (Assume Role)** credential with an IAM role. The demo uses a throwaway user only to keep the walkthrough self contained.
 </details>
 
 <details>
 <summary><b>Is this the same n8n from Episode 1?</b></summary>
 
-Yes - the `hardened/` baseline (patched image, no public 5678, Postgres, Caddy TLS) is carried over from Episode 1 so you build the agent on a properly self-hosted, hardened n8n.
+Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from Episode 1, so you build the agent on a properly self hosted n8n.
 </details>
 
 ---
 
-## 🎬 Video Tutorial & Article
+<img src="images/banners/08-series.png" alt="08 Video, Article and Series" width="100%" />
 
-📺 **Video walkthrough:** _coming soon_
-📝 **Full write-up:** _coming soon_
+## 🎬 Video, Article and Series
 
-<!-- TODO: add the YouTube link (+ embedded thumbnail) and the Dev.to article URL once they are live. -->
+📺 **Video walkthrough:** _coming soon_ · 📝 **Dev.to article:** _coming soon_
 
-This is **Episode 2** of the "n8n on AWS" series.
-- **Episode 1:** [Secure Self-Hosted n8n on AWS](https://github.com/simplynadaf/secure-n8n-on-aws) - hardening (TLS, Secrets Manager, least-privilege IAM).
-- **Next up:** production agents with `@aws/n8n-nodes-agentcore` (persistent memory + real tools in your VPC).
+<!-- TODO: add the YouTube link (+ thumbnail) and the Dev.to URL once they are live. -->
+
+| Episode | Topic | Repo |
+|---|---|---|
+| 1 | 🔒 Secure self hosted n8n on AWS (TLS, Secrets Manager, least privilege) | [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws) |
+| 2 | 🧱 Install n8n on EC2 and log in | |
+| **3** | **🤖 n8n AI agent on Amazon Bedrock with Nova Pro (this repo)** | **you are here** |
+| next | 🧠 Production agents with memory and tools (AgentCore) | coming soon |
 
 ---
 
 ## 🤝 Contributing
 
-Contributions welcome! Ideas for improvement:
+Ideas that would help:
 
-- Add a Terraform / CloudFormation module for the demo IAM user + policies
-- Add an **AWS (Assume Role)** variant (temporary creds, no long-lived keys)
-- Add more example workflows (RAG over S3, a tool-using agent with HTTP tools)
-- Add a variant for other Bedrock models (Claude, Llama) with the right ARNs
-- Add a GitHub Action that validates the IAM JSON + workflow export
+- 🏗️ Terraform or CloudFormation for the demo IAM user and policies
+- 🔁 An **AWS (Assume Role)** variant with temporary credentials
+- 🧰 More example workflows (RAG over S3, a tool using agent with HTTP tools)
+- ✅ A GitHub Action that validates the IAM JSON and the workflow export
 
-1. 🍴 Fork the repo
-2. 🌿 Create a branch (`git checkout -b feature/assume-role-variant`)
-3. 💾 Commit changes (`git commit -m 'Add AssumeRole credential variant'`)
-4. 🚀 Push (`git push origin feature/assume-role-variant`)
-5. 📬 Open a Pull Request
-
----
+Fork, create a branch, commit, and open a pull request.
 
 ## 📝 License
 
-MIT - see the [LICENSE](LICENSE) file.
-
----
+MIT. See [LICENSE](LICENSE).
 
 ## ⭐ Star History
-
-If this repo helped you run n8n + Bedrock in your own account, a star helps others find it.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=simplynadaf/n8n-bedrock-agent-on-aws&type=Date)](https://star-history.com/#simplynadaf/n8n-bedrock-agent-on-aws&Date)
 
 ---
 
-## 👨‍💻 Author
-
-**Sarvar Nadaf** - Cloud Architect | AI Infrastructure & DevOps
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-sarvar04-blue?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/sarvar04/)
-[![GitHub](https://img.shields.io/badge/GitHub-simplynadaf-black?style=flat-square&logo=github)](https://github.com/simplynadaf)
-[![Dev.to](https://img.shields.io/badge/Dev.to-simplynadaf-0A0A0A?style=flat-square&logo=devdotto&logoColor=white)](https://dev.to/simplynadaf)
-
----
-
 <div align="center">
 
-**If this project helped you run n8n + Bedrock, consider giving it a ⭐**
+### 👨‍💻 Sarvar Nadaf
 
-*Built with ❤️ on AWS - n8n • Docker • Amazon Bedrock • IAM*
+Cloud Architect · AI Infrastructure & DevOps
+
+[![Website](https://img.shields.io/badge/Web-sarvarnadaf.com-EA4B71?style=flat-square&logo=googlechrome&logoColor=white)](https://sarvarnadaf.com)
+[![YouTube](https://img.shields.io/badge/YouTube-@sarvar--nadaf-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@sarvar-nadaf)
+[![Dev.to](https://img.shields.io/badge/Dev.to-@sarvar__04-0A0A0A?style=flat-square&logo=devdotto&logoColor=white)](https://dev.to/sarvar_04)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-sarvar04-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/sarvar04/)
+[![X](https://img.shields.io/badge/X-@SarvarN__04-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/SarvarN_04)
+[![GitHub](https://img.shields.io/badge/GitHub-simplynadaf-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/simplynadaf)
+
+**If this helped you run an n8n agent on Bedrock, a ⭐ helps others find it.**
 
 </div>

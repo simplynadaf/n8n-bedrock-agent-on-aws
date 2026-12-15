@@ -38,6 +38,10 @@ done
 echo "==> Deleting user $USER_NAME"
 aws iam delete-user --user-name "$USER_NAME" 2>/dev/null || echo "    user already gone"
 
+# Remove the local key files the create script wrote (real secret lived here).
+echo "==> Removing local key files (/tmp/ep2-iam-keys.env, /tmp/ep2-iam.out)"
+rm -f /tmp/ep2-iam-keys.env /tmp/ep2-iam.out 2>/dev/null || true
+
 echo "==> Teardown complete. Verify nothing named ep2-n8n-bedrock-* remains:"
 aws iam list-users  --query "Users[?starts_with(UserName,'ep2-n8n-bedrock')].UserName" --output text || true
 aws iam list-policies --scope Local \
