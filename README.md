@@ -17,11 +17,11 @@
 [![Stars](https://img.shields.io/github/stars/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/stargazers)
 [![Forks](https://img.shields.io/github/forks/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/network/members)
 
-> ### Three nodes on the n8n canvas, one IAM user, and Nova Pro answers in under a second. The model list starts empty on purpose, then three read only permissions fill it live.
+> ### Three nodes on the n8n canvas, one IAM user, and Nova Pro answers in about a second. The model list starts empty on purpose, then three read only permissions fill it live.
 
 <table align="center">
 <tr>
-<td align="center"><b>0.57 to 0.79 s</b><br/>per Bedrock reply<br/><sub>three live calls, n8n logs</sub></td>
+<td align="center"><b>0.96 to 1.18 s</b><br/>per Bedrock reply<br/><sub>three live calls, n8n logs</sub></td>
 <td align="center"><b>3 nodes</b><br/>Chat trigger, AI Agent,<br/>AWS Bedrock Chat Model</td>
 <td align="center"><b>5 IAM actions</b><br/>2 invoke + 3 list<br/><sub>Bedrock only</sub></td>
 <td align="center"><b>0</b><br/>OpenAI keys<br/><sub>model stays in your account</sub></td>
@@ -100,19 +100,20 @@ Real screenshots from the recorded build. Nothing is mocked: real `aws iam` call
 | **5️⃣ Grant three read only actions** | **6️⃣ Pick US Nova Pro** |
 | <img src="images/05-grant.png" alt="grant-list-perms.sh attaching the discovery permissions" width="440"> | <img src="images/06-nova-pro.png" alt="US Nova Pro selected in the AWS Bedrock Chat Model node" width="440"> |
 | **7️⃣ A real Nova Pro answer** | **8️⃣ Logs: time and tokens for each call** |
-| <img src="images/07-chat-answer.png" alt="Nova Pro answer in the n8n chat, Success in 786ms" width="440"> | <img src="images/08-logs.png" alt="n8n logs showing Success in 571ms and the token count" width="440"> |
+| <img src="images/07-chat-answer.png" alt="Nova Pro answer in the n8n chat, with the logs showing input and output" width="440"> | <img src="images/08-logs.png" alt="n8n logs showing Success in 571ms and the token count" width="440"> |
+| **9️⃣ The finished workflow** | **🔟 Teardown: key, policies and user deleted** |
+| <img src="images/09-workflow.png" alt="The finished n8n workflow: chat trigger, AI Agent and AWS Bedrock Chat Model" width="440"> | <img src="images/10-teardown.png" alt="teardown-demo-iam.sh deleting the access key, both policies and the demo user" width="440"> |
 
-**A real exchange from the take** (US Nova Pro, Bedrock call finished in 786 ms):
+**A real exchange from the take** (US Nova Pro, Bedrock call finished in 956 ms, about 47 tokens):
 
 ```text
 You     : In two short sentences, what does least privilege mean for an AWS IAM user?
-Nova Pro: Least privilege means granting an AWS IAM user only the permissions necessary
-          to perform their job functions, minimizing the risk of unauthorized access or
-          actions. It ensures that users have the minimum level of access required to
-          complete their tasks, enhancing security and reducing potential vulnerabilities.
+Nova Pro: Least privilege for an AWS IAM user means granting only the permissions
+          necessary to perform their job functions, minimizing access to sensitive
+          resources and reducing security risks.
 ```
 
-The three calls in the recording finished in **0.79 s, 0.62 s and 0.57 s** (the "Success in" time n8n shows in its logs). Your times will vary with region and load.
+The three calls in the recording finished in **0.96 s, 1.18 s and 0.99 s** (the "Success in" time n8n shows in its logs). Your times will vary with region and load.
 
 ---
 
@@ -360,7 +361,7 @@ No. The AI Agent talks to **Amazon Bedrock** with an IAM credential in your own 
 <details>
 <summary><b>Why Nova Pro?</b></summary>
 
-It is an Amazon model available in Bedrock through the US inference profile, fast (under a second per call in the recording) and a good fit for a general agent. You can switch the model in the node at any time; keep the invoke ARNs in the policy matching.
+It is an Amazon model available in Bedrock through the US inference profile, fast (about a second per call in the recording) and a good fit for a general agent. You can switch the model in the node at any time; keep the invoke ARNs in the policy matching.
 </details>
 
 <details>
