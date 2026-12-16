@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# EP2 - Create the demo IAM user + credentials for the n8n AWS Bedrock Chat Model
+# Create the demo IAM user + credentials for the n8n AWS Bedrock Chat Model
 # ============================================================================
 # Run ONCE from an admin session BEFORE recording. Creates a dedicated, disposable
 # IAM user whose access key goes into the n8n "AWS (IAM)" credential. The user
@@ -17,7 +17,7 @@ set -euo pipefail
 REGION="${AWS_REGION:-us-east-1}"
 USER_NAME="ep2-n8n-bedrock-demo"
 POL_INVOKE="ep2-n8n-bedrock-invoke-only"      # BEFORE: invoke, no discovery
-POL_DISCOVERY="ep2-n8n-bedrock-discovery"     # added LIVE in S4b to populate the dropdown
+POL_DISCOVERY="ep2-n8n-bedrock-discovery"     # added live to populate the dropdown
 IAM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../iam" && pwd)"
 TAG="Key=demo-auditor,Value=true"
 

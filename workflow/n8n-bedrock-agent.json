@@ -1,5 +1,5 @@
 {
-  "name": "n8n + Bedrock Agent (EP2)",
+  "name": "n8n + Bedrock Agent",
   "nodes": [
     {
       "parameters": {},
@@ -69,8 +69,8 @@
   },
   "versionId": "ep2-bedrock-agent-2026-09-09",
   "meta": {
-    "templateId": "n8n-crew-ep2",
-    "description": "EP2 demo: Manual Trigger -> AI Agent -> AWS Bedrock Chat Model (Amazon Nova Pro via US inference profile). Attach your own scoped AWS (IAM) credential and, if needed, re-pick the model from the dropdown. Model id verified in us-east-1 on 2026-09-09."
+    "templateId": "n8n-bedrock-agent",
+    "description": "Demo: Manual Trigger -> AI Agent -> AWS Bedrock Chat Model (Amazon Nova Pro via US inference profile). Attach your own scoped AWS (IAM) credential and, if needed, re-pick the model from the dropdown. Model id verified in us-east-1 on 2026-09-09."
   },
   "tags": []
 }
