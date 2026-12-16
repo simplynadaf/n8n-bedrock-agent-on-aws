@@ -12,7 +12,7 @@ BANNERS = [
     ("iam",      "05", "Least Privilege IAM",  "Invoke from the start, three list actions to fill the model list",    "5 actions",           "pink"),
     ("debug",    "06", "Troubleshooting",      "The errors people hit, and the fix for each one",                     "No data? read this",  "orange"),
     ("faq",      "07", "FAQ",                  "Keys, regions, model access, and where this goes next",               "quick answers",       "navy"),
-    ("series",   "08", "Video, Article and Series", "Watch the build, read the write up, follow the n8n on AWS series", "episode 3",       "green"),
+    ("series",   "08", "Video, Article and Series", "Watch the build, read the write up, follow the n8n on AWS series", "nova pro",       "green"),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch()

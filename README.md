@@ -11,7 +11,7 @@
 [![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-232F3E?style=flat-square&logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock/)
 [![IAM](https://img.shields.io/badge/IAM-least%20privilege-12A150?style=flat-square)](#-least-privilege-iam)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Series](https://img.shields.io/badge/n8n%20on%20AWS-Episode%203-7C3AED?style=flat-square)](#-video-article-and-series)
+[![Series](https://img.shields.io/badge/n8n%20on%20AWS-series-7C3AED?style=flat-square)](https://www.youtube.com/playlist?list=PLUQvwk3sgTIg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5C518?style=flat-square)](LICENSE)
 [![Playlist](https://img.shields.io/badge/YouTube-n8n%20on%20AWS%20playlist-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLUQvwk3sgTIg)
 
@@ -50,7 +50,7 @@ Most "AI in n8n" tutorials start with an **OpenAI key**: a third party API, a se
 **🧱 1. Self host n8n**
 - Amazon Linux 2023 on EC2
 - Docker + Compose v2
-- n8n + Postgres, hardened baseline from Episode 1
+- n8n + Postgres, hardened baseline from [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws)
 
 </td>
 <td width="25%" valign="top">
@@ -153,7 +153,7 @@ The three calls in the recording finished in **0.96 s, 1.18 s and 0.99 s** (the 
 | 🤖 Model | Amazon Nova Pro on [Amazon Bedrock](https://aws.amazon.com/bedrock/), US inference profile |
 | 🧩 n8n nodes | On chat message (or Manual trigger), AI Agent, AWS Bedrock Chat Model |
 | 🛡️ Access | IAM user scoped to Bedrock only |
-| 🌐 Production TLS | [Caddy 2](https://caddyserver.com) hardened baseline (from Episode 1) |
+| 🌐 Production TLS | [Caddy 2](https://caddyserver.com) hardened baseline (from [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws)) |
 
 ---
 
@@ -182,7 +182,7 @@ sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 sudo systemctl enable --now docker
 
 cd hardened
-cp .env.example .env      # edit it, or load secrets from AWS Secrets Manager (Episode 1)
+cp .env.example .env      # edit it, or load secrets from AWS Secrets Manager (see secure-n8n-on-aws)
 sudo docker compose up -d
 ```
 
@@ -246,7 +246,7 @@ n8n-bedrock-agent-on-aws/
 │   └── teardown-demo-iam.sh     # remove the key, policies and user
 ├── workflow/
 │   └── n8n-bedrock-agent.json   # importable: Manual trigger, AI Agent, AWS Bedrock Chat Model
-├── hardened/                    # n8n hardened baseline from Episode 1
+├── hardened/                    # n8n hardened baseline from [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws)
 │   ├── docker-compose.yml       # n8n + Postgres + Caddy, no public 5678
 │   ├── Caddyfile                # TLS + IP restricted editor
 │   └── .env.example
@@ -384,9 +384,9 @@ Yes, and you should for anything real. Use n8n's **AWS (Assume Role)** credentia
 </details>
 
 <details>
-<summary><b>Is this the same n8n from Episode 1?</b></summary>
+<summary><b>Is this the same n8n as secure-n8n-on-aws?</b></summary>
 
-Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from Episode 1, so you build the agent on a properly self hosted n8n.
+Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws), so you build the agent on a properly self hosted n8n.
 </details>
 
 ---
@@ -399,14 +399,13 @@ Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from E
 
 📺 **Video walkthrough:** _coming soon_ · 📝 **Dev.to article:** _coming soon_
 
-<!-- TODO: add the YouTube link (+ thumbnail) and the Dev.to URL once they are live. -->
-
-| Episode | Topic | Repo |
-|---|---|---|
-| 1 | 🔒 Secure self hosted n8n on AWS (TLS, Secrets Manager, least privilege) | [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws) |
-| 2 | 🧱 Install n8n on EC2 and log in | |
-| **3** | **🤖 n8n AI agent on Amazon Bedrock with Nova Pro (this repo)** | **you are here** |
-| next | 📚 Production RAG agent with Nova Pro | [n8n-bedrock-rag-agent-on-aws](https://github.com/simplynadaf/n8n-bedrock-rag-agent-on-aws) |
+| Build | Repo |
+|---|---|
+| 🔒 Secure self hosted n8n on AWS | [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws) |
+| 🧱 Self host n8n on EC2 | [self-host-n8n-on-ec2](https://github.com/simplynadaf/self-host-n8n-on-ec2) |
+| **🤖 n8n AI agent on Amazon Bedrock with Nova Pro (this repo)** | **you are here** |
+| 📚 Production RAG agent with Nova Pro | [n8n-bedrock-rag-agent-on-aws](https://github.com/simplynadaf/n8n-bedrock-rag-agent-on-aws) |
+| 🚨 AWS ops agent: investigates real alarms, reboots only after you approve | coming soon |
 
 ---
 

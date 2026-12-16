@@ -1,7 +1,7 @@
-# HARDENED n8n on AWS - baseline carried over from EP1 (ep1-secure-n8n-on-aws).
+# HARDENED n8n on AWS - baseline from the secure-n8n-on-aws repo.
 # n8n is NOT published to the host; only Caddy exposes 80/443 and terminates TLS.
 # Secrets come from the environment (load from AWS Secrets Manager in production),
-# never hardcoded here. This is the same stack EP2 runs the Bedrock agent on.
+# never hardcoded here. The Bedrock agent runs on this same stack.
 
 services:
   n8n:

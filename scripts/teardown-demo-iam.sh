@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# EP2 - Tear down the demo IAM user + policies (run AFTER recording)
+# Tear down the demo IAM user + policies (run AFTER recording)
 # ============================================================================
 # Removes everything create-demo-iam.sh made: the access key(s), attached
 # policies, the two managed policies, and the user. Safe to re-run; missing

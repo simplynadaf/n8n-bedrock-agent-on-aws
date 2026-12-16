@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# EP2 - S4b: grant the model-discovery permissions LIVE (the on-camera fix)
+# grant the model-discovery permissions LIVE (the on-camera fix)
 # ============================================================================
 # This is the single clean command run on camera between the empty dropdown
 # (S4a) and the populated dropdown (S4c). It attaches the discovery managed
