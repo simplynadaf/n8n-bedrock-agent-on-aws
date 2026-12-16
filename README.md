@@ -13,6 +13,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Series](https://img.shields.io/badge/n8n%20on%20AWS-Episode%203-7C3AED?style=flat-square)](#-video-article-and-series)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5C518?style=flat-square)](LICENSE)
+[![Playlist](https://img.shields.io/badge/YouTube-n8n%20on%20AWS%20playlist-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLUQvwk3sgTIg)
 
 [![Stars](https://img.shields.io/github/stars/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/stargazers)
 [![Forks](https://img.shields.io/github/forks/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/network/members)
@@ -394,6 +395,8 @@ Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from E
 
 ## 🎬 Video, Article and Series
 
+▶️ **Full series playlist:** [n8n on AWS: Zero to AI Agent](https://www.youtube.com/playlist?list=PLUQvwk3sgTIg)
+
 📺 **Video walkthrough:** _coming soon_ · 📝 **Dev.to article:** _coming soon_
 
 <!-- TODO: add the YouTube link (+ thumbnail) and the Dev.to URL once they are live. -->
@@ -403,7 +406,7 @@ Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from E
 | 1 | 🔒 Secure self hosted n8n on AWS (TLS, Secrets Manager, least privilege) | [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws) |
 | 2 | 🧱 Install n8n on EC2 and log in | |
 | **3** | **🤖 n8n AI agent on Amazon Bedrock with Nova Pro (this repo)** | **you are here** |
-| next | 🧠 Production agents with memory and tools (AgentCore) | coming soon |
+| next | 📚 Production RAG agent with Nova Pro | [n8n-rag-agent-nova-pro](https://github.com/simplynadaf/n8n-rag-agent-nova-pro) |
 
 ---
 
