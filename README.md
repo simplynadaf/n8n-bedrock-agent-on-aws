@@ -406,7 +406,7 @@ Yes. The `hardened/` baseline (no public 5678, Postgres, Caddy TLS) comes from E
 | 1 | 🔒 Secure self hosted n8n on AWS (TLS, Secrets Manager, least privilege) | [secure-n8n-on-aws](https://github.com/simplynadaf/secure-n8n-on-aws) |
 | 2 | 🧱 Install n8n on EC2 and log in | |
 | **3** | **🤖 n8n AI agent on Amazon Bedrock with Nova Pro (this repo)** | **you are here** |
-| next | 📚 Production RAG agent with Nova Pro | [n8n-rag-agent-nova-pro](https://github.com/simplynadaf/n8n-rag-agent-nova-pro) |
+| next | 📚 Production RAG agent with Nova Pro | [n8n-bedrock-rag-agent-on-aws](https://github.com/simplynadaf/n8n-bedrock-rag-agent-on-aws) |
 
 ---
 
