@@ -15,8 +15,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5C518?style=flat-square)](LICENSE)
 [![Playlist](https://img.shields.io/badge/YouTube-n8n%20on%20AWS%20playlist-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLUQvwk3sgTIg)
 
-[![Stars](https://img.shields.io/github/stars/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/stargazers)
-[![Forks](https://img.shields.io/github/forks/simplynadaf/n8n-bedrock-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/network/members)
+[![Stars](https://img.shields.io/github/stars/simplynadaf/n8n-bedrock-chat-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-chat-agent-on-aws/stargazers)
+[![Forks](https://img.shields.io/github/forks/simplynadaf/n8n-bedrock-chat-agent-on-aws?style=social)](https://github.com/simplynadaf/n8n-bedrock-chat-agent-on-aws/network/members)
 
 > ### Three nodes on the n8n canvas, one IAM user, and Nova Pro answers in about a second. The model list starts empty on purpose, then three read only permissions fill it live.
 
@@ -170,8 +170,8 @@ The three calls in the recording finished in **0.96 s, 1.18 s and 0.99 s** (the 
 ### 1️⃣ Self host n8n
 
 ```bash
-git clone https://github.com/simplynadaf/n8n-bedrock-agent-on-aws.git
-cd n8n-bedrock-agent-on-aws
+git clone https://github.com/simplynadaf/n8n-bedrock-chat-agent-on-aws.git
+cd n8n-bedrock-chat-agent-on-aws
 
 # Docker + the Compose v2 plugin (Amazon Linux 2023 does not bundle Compose)
 sudo dnf install -y docker
@@ -234,7 +234,7 @@ cd hardened && sudo docker compose down
 ### 📁 Project structure
 
 ```text
-n8n-bedrock-agent-on-aws/
+n8n-bedrock-chat-agent-on-aws/
 ├── README.md
 ├── LICENSE
 ├── iam/
@@ -345,7 +345,7 @@ When one chat model node is not enough, AWS publishes a verified community node,
 - **Never commit access keys.** `.gitignore` ignores `.env`. The demo secret is masked on screen, kept in a `chmod 600` file, and removed by teardown.
 - For real use, prefer **temporary credentials** (n8n **AWS (Assume Role)**, IAM Identity Center) over long lived keys.
 
-Found a security issue in this repo? Please use [private vulnerability reporting](https://github.com/simplynadaf/n8n-bedrock-agent-on-aws/security/advisories/new) instead of a public issue. For n8n itself, use the [n8n security advisories](https://github.com/n8n-io/n8n/security/advisories).
+Found a security issue in this repo? Please use [private vulnerability reporting](https://github.com/simplynadaf/n8n-bedrock-chat-agent-on-aws/security/advisories/new) instead of a public issue. For n8n itself, use the [n8n security advisories](https://github.com/n8n-io/n8n/security/advisories).
 
 ---
 
@@ -426,7 +426,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=simplynadaf/n8n-bedrock-agent-on-aws&type=Date)](https://star-history.com/#simplynadaf/n8n-bedrock-agent-on-aws&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=simplynadaf/n8n-bedrock-chat-agent-on-aws&type=Date)](https://star-history.com/#simplynadaf/n8n-bedrock-chat-agent-on-aws&Date)
 
 ---
 
